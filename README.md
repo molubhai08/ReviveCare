@@ -137,6 +137,42 @@ The platform currently supports the following exercises with AI-powered form cor
 - **Multilingual Support**: Responds in patient's preferred language
 - **Conversation History**: Maintains context across chat sessions
 
+## Research Paper
+
+Our accompanying research paper is available in the [`research_paper/`](research_paper/) folder:
+- **PDF**: [`research_paper/ReviveCare_Research_Paper_Expanded_References.pdf`](research_paper/ReviveCare_Research_Paper_Expanded_References.pdf) (13 pages, 30 IEEE references)
+- **DOCX**: [`research_paper/ReviveCare_Research_Paper_Expanded_References.docx`](research_paper/ReviveCare_Research_Paper_Expanded_References.docx)
+
+**Title**: *Real-Time Pose Landmark Tracking and Biomechanical Form Evaluation for At-Home Orthopedic Rehabilitation*  
+**Authors**: Sarthak, Sankalp Badoni, Kush Singhala  
+**Affiliation**: Department of Information Technology, Maharaja Agrasen Institute of Technology, Rohini, Delhi, India
+
+### Summary of Research Work
+We investigated whether standard monocular laptop webcams paired with lightweight, CPU-only computer vision can reliably track and evaluate orthopedic rehabilitation exercises in real time without wearable sensors or dedicated GPUs.
+
+- **Architectures Benchmarked**: MediaPipe BlazePose, MoveNet Thunder, YOLOv8-Pose (Nano), and RTMPose (Medium) across **16 model–exercise configurations** on consumer CPU hardware (Intel Core i5/i7 11th Gen, 16 GB RAM, integrated graphics, 720p @ 30 FPS webcam).
+- **Exercises Evaluated**: Side Lateral Raises, Bicep Curls, Arm Rotations, and Jumping Jacks (10 repetitions each, including intentional compensatory faults).
+- **Biomechanical Kinematic Pipeline**: Real-time computation of joint angles, active range of motion (AROM), bilateral arm asymmetry, shoulder shrugging compensation, and elbow rigidity, paired with a finite state machine classifying repetitions into **Excellent**, **Good**, or **Partial** tiers.
+- **Validation Against Manual Goniometry**: Mean angular error compared against manual goniometer measurements across 50 freeze-frame samples per exercise (within the ~4°–5° inter-rater variability of clinical goniometers).
+
+### Benchmark Results
+
+| Model | Mean FPS | Mean Latency | Mean Angular Error vs. Goniometer | Jitter (σ, range) |
+|---|---|---|---|---|
+| **MediaPipe BlazePose** | **31.3 FPS** | **21.9 ms** | 2.4° | 1.8–3.2 px |
+| MoveNet Thunder | 28.1 FPS | 35.6 ms | 2.9° | 3.6–5.6 px |
+| YOLOv8-Pose (Nano) | 22.3 FPS | 44.9 ms | 3.1° | 2.4–3.6 px |
+| RTMPose (Medium) | 9.1 FPS | 110.7 ms | **1.8°** | **1.2–2.0 px** |
+
+### Key Findings
+- **Best Real-Time Balance**: MediaPipe BlazePose was the only model to consistently sustain >30 FPS (31.3 FPS) with sub-25 ms latency (21.9 ms) on purely CPU-bound hardware, while maintaining 2.4° angular error.
+- **Accuracy vs. Latency Trade-Off**: Although RTMPose achieved slightly lower angular error (1.8° vs. 2.4°), its 110.7 ms latency and 9.1 FPS throughput caused noticeable desynchronization during live corrective feedback.
+- **Failure Mode Characterization**:
+  - *Bicep curl occlusion*: MoveNet Thunder collapsed the wrist landmark onto the elbow in 34% of peak flexion frames; MediaPipe's 3D tracking retained wrist tracking in 97.8% of frames.
+  - *Arm rotation depth ambiguity*: YOLOv8's 2D keypoints stuttered when the wrist passed behind the torso; MediaPipe's estimated z-depth preserved smooth trajectories.
+  - *Jumping jacks*: MediaPipe dropped fewer than 1.5% of frames during fast motion.
+- **Limitations & Future Work**: Current constraints include sensitivity to dim/backlit lighting, monocular camera depth limits compared to multi-camera optical labs (e.g., Vicon), and testing with healthy subjects mimicking post-op restrictions. Planned work includes lower-limb exercises (heel slides, straight leg raises), RGB-D camera testing, and formal clinical trials with post-surgical patients.
+
 ## Database Models
 
 ### Patient
@@ -193,6 +229,7 @@ ReviveCare/
 │   ├── templates/       # HTML templates
 │   └── static/          # Exercise videos
 ├── ReviveCare/          # Project settings
+├── research_paper/      # Research paper (PDF & DOCX)
 ├── db.sqlite3           # Database
 ├── manage.py            # Django management
 └── .env                 # Environment variables
